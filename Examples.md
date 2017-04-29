@@ -19,7 +19,6 @@
 
   // Actor system needed for Reactive Kafka
   implicit val system: ActorSystem = ...
-  implicit val materializer: Materializer = ...
 
   // Reactive Kafka producer settings
   val producerSettings: ProducerSettings[String, ExampleEvent] =
@@ -63,7 +62,7 @@
       .to(Producer.plainSink(producerSettings))              // produce to Reactive Kafka sink
   }
 
-  val es: Sink[ExampleEvent, NotUsed] =
+  val exampleEventSink: Sink[ExampleEvent, NotUsed] =
     eventSink("example") // create event sink that produces to "example" topic
 ```
 
@@ -119,7 +118,7 @@
   // create event sourcing stage (bidi flow) from example logic
   def exampleStage(logic: EventSourcingLogic[ExampleEvent, ExampleRequest, ExampleResponse])
       : BidiFlow[ExampleRequest, ExampleEvent, ExampleEvent, ExampleResponse, NotUsed] =
-    EventSourcing.recovered(logic)
+    EventSourcing(logic)
 ```
 
 ### Example 5
