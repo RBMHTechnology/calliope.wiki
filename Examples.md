@@ -69,31 +69,15 @@
 ### Example 3
 
 ```scala
-  import akka.kafka.Subscriptions
   import akka.kafka.scaladsl.Consumer
   import akka.stream.scaladsl.Flow
   import com.rbmhtechnology.calliope.KafkaArchive
   import com.rbmhtechnology.calliope.KafkaEventLog
-  import org.apache.kafka.clients.consumer.ConsumerRecord
-  import org.apache.kafka.clients.producer.ProducerRecord
-
-  // record log for given topic that recovers from given archive
-  def recordLog(topic: String, archive: KafkaArchive[String, ExampleEvent])
-      : Flow[ProducerRecord[String, ExampleEvent], ConsumerRecord[String, ExampleEvent], Consumer.Control] =
-    KafkaEventLog(producerSettings, consumerSettings, Subscriptions.topics(topic), archive)
-
-  // event log for given topic that recovers from given archive
-  def eventLog(topic: String, archive: KafkaArchive[String, ExampleEvent])
-      : Flow[ExampleEvent, ExampleEvent, Consumer.Control] =
-    Flow[ExampleEvent]
-      .map(e => new ProducerRecord(topic, e.aggregateId, e)) // create producer record from event
-      .viaMat(recordLog(topic, archive))(Keep.right)         // pipe records through record log
-      .map(_.value)                                          // extract event from consumed record
 
   val exampleArchive: KafkaArchive[String, ExampleEvent] = ...
 
   val exampleLog: Flow[ExampleEvent, ExampleEvent, Consumer.Control] =
-    eventLog("example", exampleArchive) // create an event log backed by "example" topic
+    KafkaEventLog.topic(producerSettings, consumerSettings, "example", exampleArchive)
 ```
 
 ### Example 4
