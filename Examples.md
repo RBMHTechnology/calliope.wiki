@@ -79,7 +79,7 @@
   val exampleArchive: KafkaArchive[String, ExampleEvent] = ...
 
   val exampleLog: Flow[ExampleEvent, ExampleEvent, Consumer.Control] =
-    KafkaEventLog.topic(producerSettings, consumerSettings, "example", exampleArchive)
+    KafkaEventLog.topic(producerSettings, consumerSettings, topic = "example", exampleArchive)
 ```
 
 ### Example 4
