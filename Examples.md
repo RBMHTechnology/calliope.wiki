@@ -41,12 +41,12 @@
 
   // event source for given topic
   def eventSource(topic: String): Source[ExampleEvent, Consumer.Control] = {
-    Consumer.plainSource(consumerSettings, Subscriptions.topics(topic)) // consume from Reactive Kafka source
-      .map(_.value)                                                     // extract event from consumed record
+    Consumer.plainSource(consumerSettings, Subscriptions.topics(topic))
+      .map(_.value)                                                    
   }
 
   val exampleEventSource: Source[ExampleEvent, Consumer.Control] =
-    eventSource("example") // create event source that consumes from "example" topic
+    eventSource("example")
 ```
 
 ### Example 2
@@ -56,14 +56,16 @@
   import akka.stream.scaladsl.{Flow, Sink}
   import org.apache.kafka.clients.producer.ProducerRecord
 
+  case class ExampleEvent(eventId: String, aggregateId: String, payload: Any)
+
   def eventSink(topic: String): Sink[ExampleEvent, NotUsed] = {
     Flow[ExampleEvent]
-      .map(e => new ProducerRecord(topic, e.aggregateId, e)) // create producer record from event
-      .to(Producer.plainSink(producerSettings))              // produce to Reactive Kafka sink
+      .map(e => new ProducerRecord(topic, e.aggregateId, e))
+      .to(Producer.plainSink(producerSettings))             
   }
 
   val exampleEventSink: Sink[ExampleEvent, NotUsed] =
-    eventSink("example") // create event sink that produces to "example" topic
+    eventSink("example")
 ```
 
 ### Example 3
