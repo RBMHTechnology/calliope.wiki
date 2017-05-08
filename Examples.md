@@ -133,9 +133,6 @@
 ### Example 6
 
 ```scala
-  import KafkaExample00._
-  import KafkaExample05.{codec, http}
-
   import akka.stream.scaladsl.{Flow, RunnableGraph}
   import com.rbmhtechnology.calliope.{EventSourcingLogic, KafkaEventHub, KafkaEvents, KafkaIndex}
 
@@ -145,7 +142,7 @@
   val eventIndex: KafkaIndex[String, ExampleEvent] = ...
 
   val eventHub: KafkaEventHub[String, ExampleEvent] =
-    KafkaEvents.hub(consumerSettings, producerSettings, "example", eventIndex)
+    KafkaEvents.hub(consumerSettings, producerSettings, topic = "example", eventIndex)
 
   val commandHub: Flow[ExampleRequest, ExampleResponse, NotUsed] =
     eventHub.requestProcessorN(eventSourcingLogic)
